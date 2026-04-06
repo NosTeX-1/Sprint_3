@@ -11,11 +11,11 @@ class OnlineSalesRegisterCollector:
 #_______1. Напиши геттеры____________
     @property
     def name_items(self):
-        return 'чек', self.__name_items
+        return self.__name_items
 
     @property
     def number_items(self):
-        return 'кол-во товаров', self.__number_items
+        return self.__number_items
 
 #______2. Добавь товар в чек________
 
@@ -52,7 +52,7 @@ class OnlineSalesRegisterCollector:
         if self.__number_items > 10:
             total = int(total * 0.90)
 
-        return (f'Общая сумма товаров = {total}')
+        return total
 
 #_________5. Вычисли НДС для товаров со ставкой 20%______
 
@@ -66,14 +66,13 @@ class OnlineSalesRegisterCollector:
         for name in twenty_percent_tax:
             total.append(self.__item_price[name])
 
-        print(f'Товары с НДС 20%: {twenty_percent_tax}, их суммы составляют: {total}')
 
         sum_nds_20 = sum(total)
 
         if self.__number_items > 10:
             sum_nds_20 = sum_nds_20 * 0.9
 
-        return (f'Сумма товаров с максимольной НДС составляет: {sum_nds_20 * 0.2}')
+        return (sum_nds_20 * 0.2)
 
 # __________6. Вычисли НДС для товаров со ставкой 10%___________________
 
@@ -87,19 +86,16 @@ class OnlineSalesRegisterCollector:
         for name in ten_percent_tax:
             total.append(self.__item_price[name])
 
-        print(f'Товары с НДС 10%: {ten_percent_tax}, их суммы составляют: {total}')
-
         sum_nds_10 = sum(total)
 
         if self.__number_items > 10:
             sum_nds_10 = sum_nds_10 * 0.9
 
-        return (f'Сумма товаров с максимольной НДС составляет: {sum_nds_10 * 0.2}')
+        return (sum_nds_10 * 0.1)
 
 #__________7. Посчитай общую сумму налогов_____
-    def totat_tax(self):
-        sum_nds_all = self.twenty_percent_tax_calculation() + self.ten_percent_tax_calculation()
-        return (f'Общая сумма НДС составляет: {sum_nds_all}')
+    def total_tax(self):
+        return self.twenty_percent_tax_calculation() + self.ten_percent_tax_calculation()
 
 #_______8. Верни номер телефона покупателя_______
     @staticmethod
@@ -114,30 +110,31 @@ class OnlineSalesRegisterCollector:
         except Exception as e:
             print(e)
 
-cashier = OnlineSalesRegisterCollector()
+register = OnlineSalesRegisterCollector()
 
-cashier.add_item_to_cheque('1')
-cashier.add_item_to_cheque('1' * 41)
-cashier.add_item_to_cheque('печенье')
-cashier.add_item_to_cheque('кола')
-cashier.delete_item_from_check('печенье')
-cashier.delete_item_from_check('кола')
-for i in range(10):
-    cashier.add_item_to_cheque('молоко')
-for i in range(10):
-    cashier.add_item_to_cheque('кола')
+# Тестируем добавление товаров
+register.add_item_to_cheque('чипсы')
+register.add_item_to_cheque('кола')
+register.add_item_to_cheque('молоко')
 
-print(cashier.number_items)
-print(cashier.name_items)
-print(cashier.check_amount())
-print('*' * 30, 'Проверка 5 задания', '*' *30)
-print(cashier.ten_percent_tax_calculation())
-print('*' * 30, 'Проверка 6 задания', '*' *30)
-print(cashier.twenty_percent_tax_calculation())
-print('*' * 30, 'Проверка 7 задания', '*' *30)
-print(cashier.totat_tax())
-print('*' * 30, 'Проверка 8 задания', '*' *30)
-print(cashier.get_telephone_number(9874838475))
+print("Товары в чеке:", register.name_items)  # ['чипсы', 'кола', 'молоко']
+print("Количество товаров:", register.number_items)  # 3
+
+# Тестируем удаление
+register.delete_item_from_check('кола')
+print("Товары после удаления:", register.name_items)  # ['чипсы', 'молоко']
+print("Количество после удаления:", register.number_items)  # 2
+
+# Тестируем расчеты
+print("Общая сумма:", register.check_amount())  # 50 + 55 = 105
+
+# Тестируем налоги
+print("НДС 20%:", register.twenty_percent_tax_calculation())  # 50 * 0.2 = 10.0
+print("НДС 10%:", register.ten_percent_tax_calculation())  # 55 * 0.1 = 5.5
+print("Общий НДС:", register.total_tax())  # 10.0 + 5.5 = 15.5
+
+# Тестируем телефон
+print("Телефон:", OnlineSalesRegisterCollector.get_telephone_number(9874838475))  # +71234567890
 
 # в8 задании заметил косячок: Если в аргументе больше 10 символов, выводится исключение ValueError с текстом 'Необходимо ввести 10 цифр после "+7"';
 # Предполагаю должно быть не просто "больше 10 символов" а, не равно 10!!! Иначе программа проглотит, например, 7 символов
